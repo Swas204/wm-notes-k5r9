@@ -1011,3 +1011,8 @@ figure.dia .dia-note { padding: 0 1.1rem 1rem; font-size: .86rem; color: var(--i
 .mnemo b { font-family: var(--serif); font-size: 1.3rem; color: var(--accent); }
 
 .hook { font-family: var(--serif); font-style: italic; font-size: 1.06rem; color: var(--ink-soft); border-left: 3px solid var(--accent); padding: .1rem 0 .1rem .9rem; margin: .4rem 0 1.2rem; }
+
+/* labelled toolbar buttons (sidebar, highlighter) */
+.sb-icon.has-lbl { display: inline-flex; align-items: center; gap: .4rem; width: auto; padding: 0 .7rem 0 .55rem; border-color: var(--rule); font: 600 12.5px/1 var(--sans); position: relative; }
+.sb-icon.has-lbl svg { flex-shrink: 0; }
+@media (max-width: 560px) { .sb-icon.has-lbl .sb-lbl { display: none; } .sb-icon.has-lbl { width: 34px; padding: 0; justify-content: center; } }

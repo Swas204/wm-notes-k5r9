@@ -216,7 +216,9 @@
     btn.className = 'sb-icon sb-hl';
     btn.title = 'Highlights on this page';
     btn.setAttribute('aria-label', btn.title);
-    btn.innerHTML = HL_ICON + '<span class="hl-count"></span>';
+    btn.innerHTML = HL_ICON + '<span class="sb-lbl">Highlight</span><span class="hl-count"></span>';
+    btn.classList.add('has-lbl');
+    btn.title = 'Select any text to highlight it. Click here to see your highlights';
     var themeBtn = bar.querySelector('#sbTheme');
     bar.insertBefore(btn, themeBtn);
 
@@ -352,9 +354,11 @@
     paintTheme();
 
     var navBtn = bar.querySelector('#sbNav');
-    navBtn.innerHTML = ICON.panel;
+    navBtn.innerHTML = ICON.panel + '<span class="sb-lbl"></span>';
+    navBtn.classList.add('has-lbl');
     function paintNav() {
       var hidden = root.classList.contains('nav-hidden');
+      navBtn.querySelector('.sb-lbl').textContent = hidden ? 'Show sidebar' : 'Hide sidebar';
       navBtn.title = hidden ? 'Show contents' : 'Hide contents';
       navBtn.setAttribute('aria-label', navBtn.title);
       navBtn.setAttribute('aria-pressed', hidden ? 'false' : 'true');
