@@ -1016,3 +1016,13 @@ figure.dia .dia-note { padding: 0 1.1rem 1rem; font-size: .86rem; color: var(--i
 .sb-icon.has-lbl { display: inline-flex; align-items: center; gap: .4rem; width: auto; padding: 0 .7rem 0 .55rem; border-color: var(--rule); font: 600 12.5px/1 var(--sans); position: relative; }
 .sb-icon.has-lbl svg { flex-shrink: 0; }
 @media (max-width: 560px) { .sb-icon.has-lbl .sb-lbl { display: none; } .sb-icon.has-lbl { width: 34px; padding: 0; justify-content: center; } }
+
+/* source tags under each section heading */
+.src { display: flex; flex-wrap: wrap; gap: .35rem; margin: -.4rem 0 1rem; }
+.src .tag { font: 600 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: .32rem .55rem; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink-soft); background: var(--surface); }
+.src .t-slides { border-color: var(--u1); color: var(--u1); }
+.src .t-notes { border-color: var(--u2); color: var(--u2); }
+.src .t-typed { border-color: var(--u3); color: var(--u3); }
+.src .t-pdf { border-color: var(--u5); color: var(--u5); }
+.src .t-added { border-style: dashed; }
+.qc { margin-top: 1.6rem; }
