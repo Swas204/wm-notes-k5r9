@@ -70,7 +70,7 @@
       var el = node && (node.nodeType === 1 ? node : node.parentNode);
       return el && el.closest ? el.closest('.topic') : null;
     }
-    function skipped(t) { var p = t.parentNode; return !p || !!p.closest('button, .done-bar, .hl-pop, .hl-panel'); }
+    function skipped(t) { var p = t.parentNode; return !p || !!p.closest('button, .done-bar, .hl-pop, .hl-panel, .tn-note'); }
     function textNodes(root) {
       var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
       while ((n = w.nextNode())) if (!skipped(n)) out.push(n);
@@ -198,6 +198,7 @@
 
     function onUp(e) {
       if (pop.contains(e.target) || panel.contains(e.target)) return;
+      if (e.target.closest && e.target.closest('.tn-note')) return;
       setTimeout(function () {
         if (newFromSelection()) return;
         var m = e.target.closest && e.target.closest('mark.hl');

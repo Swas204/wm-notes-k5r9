@@ -171,10 +171,116 @@
     });
   };
 
+  /* ---------- Add text: PDF-style text boxes, pinned to a section ----------
+     Click "Add text", then click anywhere inside a section to drop a box.
+     Each note is saved as {id, topic, x (fraction of section width), y (px from section top), w, text}. */
+  function initTextNotes() {
+    var bar = document.querySelector('.study-bar');
+    var topics = document.querySelectorAll('.topic');
+    if (!bar || !topics.length) return;
+    var page = (location.pathname.split('/').pop() || 'index.html');
+    var KEY = 'wm:notes:' + page;
+    var notes;
+    try { notes = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { notes = []; }
+    function save() {
+      var kept = notes.filter(function (n) { return n.text.trim(); });
+      try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) {}
+      count.textContent = kept.length || '';
+    }
+    function topicById(id) { return document.querySelector('.topic[data-id="' + id + '"]'); }
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sb-icon has-lbl sb-note';
+    btn.title = 'Click here, then click anywhere on the page to add a text box';
+    btn.setAttribute('aria-label', 'Add text');
+    btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>' +
+      '<span class="sb-lbl">Add text</span><span class="hl-count"></span>';
+    var count = btn.querySelector('.hl-count');
+    var hl = bar.querySelector('.sb-hl');
+    bar.insertBefore(btn, hl ? hl.nextSibling : bar.querySelector('#sbTheme'));
+
+    var placing = false;
+    function setPlacing(on) {
+      placing = on;
+      btn.classList.toggle('on', on);
+      document.body.classList.toggle('tn-placing', on);
+    }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); setPlacing(!placing); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setPlacing(false); });
+
+    function render(n, focus) {
+      var t = topicById(n.topic);
+      if (!t) return;
+      var el = document.createElement('div');
+      el.className = 'tn-note';
+      el.dataset.nid = n.id;
+      el.innerHTML = '<div class="tn-head"><span class="tn-grip" title="Drag to move">⠿ drag</span>' +
+        '<button type="button" class="tn-del" title="Delete this note" aria-label="Delete note">×</button></div>' +
+        '<textarea rows="2" placeholder="Type your note…"></textarea>';
+      var ta = el.querySelector('textarea');
+      ta.value = n.text;
+      function place() {
+        el.style.left = Math.max(0, Math.min(n.x, 1)) * 100 + '%';
+        el.style.top = n.y + 'px';
+        if (n.w) el.style.width = n.w + 'px';
+      }
+      function grow() { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+      place();
+      t.appendChild(el);
+      grow();
+      ta.addEventListener('input', function () { n.text = ta.value; grow(); save(); });
+      ta.addEventListener('blur', function () {
+        if (!ta.value.trim()) { el.remove(); notes = notes.filter(function (x) { return x !== n; }); save(); }
+      });
+      el.querySelector('.tn-del').addEventListener('click', function () {
+        el.remove(); notes = notes.filter(function (x) { return x !== n; }); save();
+      });
+      // drag by the header
+      var grip = el.querySelector('.tn-head');
+      grip.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.tn-del')) return;
+        e.preventDefault();
+        var r = t.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
+        grip.setPointerCapture(e.pointerId);
+        function move(ev) {
+          var nx = Math.max(0, Math.min(ox + ev.clientX - sx, r.width - 60));
+          n.x = nx / r.width; n.y = Math.max(0, oy + ev.clientY - sy); place();
+        }
+        function up() { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); save(); }
+        grip.addEventListener('pointermove', move);
+        grip.addEventListener('pointerup', up);
+      });
+      // remember a resized width
+      if (window.ResizeObserver) new ResizeObserver(function () {
+        var w = el.offsetWidth; if (w && Math.abs(w - (n.w || 0)) > 2) { n.w = w; save(); }
+      }).observe(el);
+      if (focus) ta.focus();
+    }
+
+    document.addEventListener('click', function (e) {
+      if (!placing) return;
+      if (e.target.closest('.tn-note, button, a, input, textarea, .widget, .study-bar, .sidebar')) return;
+      var t = e.target.closest('.topic');
+      if (!t) return;
+      e.preventDefault();
+      var r = t.getBoundingClientRect();
+      var n = { id: Date.now().toString(36), topic: t.dataset.id, x: (e.clientX - r.left) / r.width, y: e.clientY - r.top, w: 0, text: '' };
+      if (n.x > 0.7) n.x = 0.7;
+      notes.push(n);
+      render(n, true);
+      setPlacing(false);
+    }, true);
+
+    notes.forEach(function (n) { render(n, false); });
+    count.textContent = notes.length || '';
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     Array.prototype.forEach.call(document.querySelectorAll('.widget[data-widget]'), function (el) {
       var f = W[el.dataset.widget]; if (f) f(el);
     });
+    initTextNotes();
     /* syllabus checklist on the home page: remember ticks in this browser */
     Array.prototype.forEach.call(document.querySelectorAll('.checklist input[type=checkbox]'), function (cb, i) {
       var k = 'wm:check:' + i;
